@@ -1,83 +1,458 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import DogList from '../components/DogList.astro';
-
-const API_SERVER_URL = process.env.API_SERVER_URL || 'http://localhost:5100';
-const PAGE_SIZE = 6;
-
-let dogs = [];
-let page = 1;
-let totalPages = 1;
-let error: string | null = null;
-
-const currentPage = Math.max(1, Number(Astro.url.searchParams.get('page')) || 1);
-
-try {
-  const response = await fetch(`${API_SERVER_URL}/api/dogs?page=${currentPage}&per_page=${PAGE_SIZE}`);
-  if (response.ok) {
-    const data = await response.json();
-    dogs = data.dogs;
-    page = data.page;
-    totalPages = data.total_pages;
-  } else {
-    error = `Failed to fetch data: ${response.status} ${response.statusText}`;
-  }
-} catch (err) {
-  error = `Error: ${err instanceof Error ? err.message : String(err)}`;
-}
 ---
 
-<Layout title="Tailspin Shelter - Find Your Forever Friend">
-  <div class="py-8">
-    <div class="max-w-3xl mb-10">
-      <h1 class="text-4xl font-bold mb-4 text-slate-100">Welcome to Tailspin Shelter</h1>
-      <p class="text-xl text-slate-300">Find your perfect companion from our wonderful selection of dogs looking for their forever homes.</p>
-    </div>
-
-    {error ? (
-      <div class="text-center py-12 bg-slate-800/50 backdrop-blur-sm rounded-xl border border-slate-700" data-testid="error-message">
-        <p class="text-red-400">{error}</p>
+<Layout title="词间 - 让每个单词都读得清">
+  <div class="app-shell" data-app>
+    <section class="view is-active" data-view="home" aria-labelledby="home-title">
+      <div class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="eyebrow-dot"></span> YOUR DAILY WORD ROUTINE</p>
+          <h1 id="home-title">把每一次开口，<br />变成一次进步。</h1>
+          <p class="hero-description">从读音、音节到真实语境，今天也慢慢记住几个新单词。</p>
+          <button class="button button-primary hero-button" type="button" data-action="begin-learning">
+            开始今天的学习 <span aria-hidden="true">→</span>
+          </button>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="orbit orbit-one"></div>
+          <div class="orbit orbit-two"></div>
+          <div class="art-leaf leaf-one"></div>
+          <div class="art-leaf leaf-two"></div>
+          <div class="art-card">
+            <span class="art-label">TODAY'S WORD</span>
+            <strong>curious</strong>
+            <span class="art-phonetic">/ˈkjʊriəs/</span>
+            <span class="art-divider"></span>
+            <span class="art-syllables">cu · ri · ous</span>
+          </div>
+          <span class="art-spark spark-one">✳</span>
+          <span class="art-spark spark-two">✦</span>
+        </div>
       </div>
-    ) : (
-      <>
-        <DogList dogs={dogs} />
 
-        {totalPages > 1 && (
-          <nav class="flex justify-center items-center gap-2 mt-10" data-testid="pagination">
-            {page > 1 ? (
-              <a
-                href={`/?page=${page - 1}`}
-                class="px-4 py-2 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 hover:border-blue-500/50 hover:text-blue-400 transition-colors"
-                data-testid="pagination-prev"
-              >
-                ← Previous
-              </a>
-            ) : (
-              <span class="px-4 py-2 rounded-lg bg-slate-800/50 border border-slate-700/50 text-slate-600 cursor-not-allowed">
-                ← Previous
-              </span>
-            )}
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">YOUR OVERVIEW</p>
+          <h2>今天的学习</h2>
+        </div>
+        <span class="date-label" data-today-label></span>
+      </div>
+      <div class="overview-grid">
+        <article class="overview-card">
+          <div class="card-icon icon-sprout" aria-hidden="true">↗</div>
+          <p class="metric-label">今日新学</p>
+          <p class="metric"><span data-today-new>0</span><small> 个</small></p>
+          <p class="metric-note">每天一点，积累成习惯</p>
+        </article>
+        <article class="overview-card">
+          <div class="card-icon icon-review" aria-hidden="true">↻</div>
+          <p class="metric-label">待复习错词</p>
+          <p class="metric"><span data-review-count>0</span><small> 个</small></p>
+          <p class="metric-note">趁记忆还新鲜，再看一遍</p>
+        </article>
+        <article class="overview-card overview-card-progress">
+          <div class="card-icon icon-progress" aria-hidden="true">✦</div>
+          <p class="metric-label">单词进度</p>
+          <p class="metric"><span data-learned-count>0</span><small> / 10</small></p>
+          <div class="mini-progress"><span data-home-progress></span></div>
+          <p class="metric-note">已学词汇</p>
+        </article>
+      </div>
 
-            <span class="px-4 py-2 text-slate-300" data-testid="pagination-info">
-              Page {page} of {totalPages}
-            </span>
+      <div class="home-bottom">
+        <article class="continue-card">
+          <div class="continue-illustration" aria-hidden="true"><span>文</span><i></i><b></b></div>
+          <div>
+            <p class="eyebrow">A SMALL STEP, EVERY DAY</p>
+            <h2>十个精选示例词，<br class="mobile-break" />开启你的第一组练习</h2>
+            <p>每个单词都配有英美音标、音节拆解和实用例句。</p>
+            <button type="button" class="text-button" data-action="begin-learning">去认识第一个单词 <span aria-hidden="true">→</span></button>
+          </div>
+        </article>
+        <article class="tip-card">
+          <span class="tip-mark" aria-hidden="true">“</span>
+          <p class="eyebrow">TODAY'S NOTE</p>
+          <p class="tip-text">先听标准读音，再看音节和重音。让耳朵先认识这个词。</p>
+          <span class="tip-attribution">发音小贴士</span>
+        </article>
+      </div>
+    </section>
 
-            {page < totalPages ? (
-              <a
-                href={`/?page=${page + 1}`}
-                class="px-4 py-2 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 hover:border-blue-500/50 hover:text-blue-400 transition-colors"
-                data-testid="pagination-next"
-              >
-                Next →
-              </a>
-            ) : (
-              <span class="px-4 py-2 rounded-lg bg-slate-800/50 border border-slate-700/50 text-slate-600 cursor-not-allowed">
-                Next →
-              </span>
-            )}
-          </nav>
-        )}
-      </>
-    )}
+    <section class="view" data-view="study" aria-labelledby="study-title" hidden>
+      <div class="page-heading">
+        <div>
+          <p class="eyebrow">LEARN AT YOUR OWN PACE</p>
+          <h1 id="study-title">单词学习</h1>
+          <p>先听一听标准读音，再拆开每个音节。</p>
+        </div>
+        <div class="lesson-count"><span data-word-position>1</span><span class="count-divider">/</span><span>10</span><small>今日词卡</small></div>
+      </div>
+      <div class="study-layout">
+        <article class="word-card">
+          <div class="word-card-top">
+            <span class="word-chip">精选示例词</span>
+            <span class="word-category" data-word-part></span>
+          </div>
+          <div class="word-title-row">
+            <h2 data-word-title></h2>
+            <button class="audio-button" type="button" data-action="play-audio" aria-label="播放美式发音">
+              <span class="audio-icon" aria-hidden="true">▶</span>
+              <span><b>听标准读音</b><small>美式发音 · Free Dictionary API</small></span>
+            </button>
+          </div>
+          <p class="audio-status" data-audio-status role="status" aria-live="polite"></p>
+          <div class="pronunciation-row">
+            <div class="pronunciation"><span>美式</span><b data-us-ipa></b></div>
+            <div class="pronunciation"><span>英式</span><b data-uk-ipa></b></div>
+          </div>
+          <div class="word-divider"></div>
+          <div class="definition-row">
+            <span class="detail-label">释义</span>
+            <div><span class="part-tag" data-word-part-inline></span><strong data-word-meaning></strong></div>
+          </div>
+          <div class="example-row">
+            <span class="detail-label">例句</span>
+            <p data-word-example></p>
+          </div>
+          <div class="syllable-panel">
+            <div class="syllable-heading">
+              <span class="detail-label">音节拆分</span>
+              <span class="stress-legend"><i></i> 重读音节</span>
+            </div>
+            <div class="syllable-list" data-syllables></div>
+            <p class="syllable-note">重音位置为学习辅助；请以标准音频为发音依据。</p>
+          </div>
+          <div class="word-card-actions">
+            <button class="button button-quiet" type="button" data-action="previous-word">← 上一个</button>
+            <button class="button button-primary" type="button" data-action="mark-learned">我学会了 <span aria-hidden="true">✓</span></button>
+            <button class="button button-quiet" type="button" data-action="next-word">下一个 →</button>
+          </div>
+        </article>
+        <aside class="study-aside">
+          <div class="aside-card">
+            <span class="aside-icon" aria-hidden="true">◎</span>
+            <p class="eyebrow">LEARNING PATH</p>
+            <h3>听 · 拆 · 记</h3>
+            <ol class="learning-steps">
+              <li class="step-active"><span>1</span><div><b>先听读音</b><small>熟悉单词的整体声音</small></div></li>
+              <li><span>2</span><div><b>看音节重音</b><small>留意发音节奏和重读</small></div></li>
+              <li><span>3</span><div><b>放进例句里</b><small>理解它在语境中的用法</small></div></li>
+            </ol>
+          </div>
+          <div class="source-note"><span aria-hidden="true">i</span><p>这是一个小型示例词库，不是完整词典。发音音频按需从 <a href="https://dictionaryapi.dev/" target="_blank" rel="noopener noreferrer">Free Dictionary API</a>（Wiktionary 数据）加载。</p></div>
+        </aside>
+      </div>
+      <section class="practice-section" aria-labelledby="practice-title">
+        <div class="section-heading practice-heading">
+          <div><p class="eyebrow">MAKE IT STICK</p><h2 id="practice-title">换个方式练一练</h2></div>
+          <span>三种练习，巩固记忆</span>
+        </div>
+        <div class="mode-tabs" role="tablist" aria-label="练习方式">
+          <button class="mode-tab is-selected" type="button" data-mode="listen" role="tab" aria-selected="true"><span>01</span>听音选词</button>
+          <button class="mode-tab" type="button" data-mode="meaning" role="tab" aria-selected="false"><span>02</span>看词回忆释义</button>
+          <button class="mode-tab" type="button" data-mode="spelling" role="tab" aria-selected="false"><span>03</span>拼写填空</button>
+        </div>
+        <div class="exercise-card" data-exercise-area></div>
+      </section>
+    </section>
+
+    <section class="view" data-view="review" aria-labelledby="review-title" hidden>
+      <div class="page-heading">
+        <div><p class="eyebrow">A SECOND LOOK HELPS</p><h1 id="review-title">错词复习</h1><p>练习中答错的词会收集在这里，答对后自动移出。</p></div>
+        <div class="review-count-badge"><span data-review-count>0</span><small>待复习</small></div>
+      </div>
+      <div class="review-panel">
+        <div class="review-panel-heading"><div><p class="eyebrow">YOUR REVIEW LIST</p><h2>再见一次，记得更牢</h2></div><button class="button button-primary" type="button" data-action="start-review">开始复习 <span aria-hidden="true">→</span></button></div>
+        <div class="review-list" data-review-list></div>
+      </div>
+    </section>
+
+    <section class="view" data-view="progress" aria-labelledby="progress-title" hidden>
+      <div class="page-heading">
+        <div><p class="eyebrow">EVERY WORD COUNTS</p><h1 id="progress-title">学习进度</h1><p>一点一滴的积累，都值得被看见。</p></div>
+        <div class="progress-award" aria-hidden="true">✳</div>
+      </div>
+      <div class="progress-summary">
+        <article class="progress-stat"><span class="stat-bubble bubble-green">↗</span><p class="metric-label">已学单词</p><p class="progress-number"><span data-learned-count>0</span><small> / 10</small></p></article>
+        <article class="progress-stat"><span class="stat-bubble bubble-yellow">✦</span><p class="metric-label">已掌握</p><p class="progress-number"><span data-mastered-count>0</span><small> 个</small></p></article>
+        <article class="progress-stat"><span class="stat-bubble bubble-blue">✓</span><p class="metric-label">累计练习</p><p class="progress-number"><span data-attempt-count>0</span><small> 次</small></p></article>
+      </div>
+      <article class="progress-panel">
+        <div class="progress-panel-heading"><div><p class="eyebrow">VOCABULARY JOURNEY</p><h2>示例词库进度</h2></div><strong><span data-progress-percent>0</span><small>%</small></strong></div>
+        <div class="progress-track"><span data-progress-bar></span></div>
+        <div class="progress-legend"><span><i></i>已学习 <b data-learned-count>0</b> 词</span><span><i></i>尚未学习 <b data-not-learned-count>10</b> 词</span></div>
+        <div class="word-progress-list" data-word-progress-list></div>
+      </article>
+    </section>
+    <p class="app-toast" data-toast role="status" aria-live="polite"></p>
   </div>
 </Layout>
+
+<script>
+  import '../scripts/app';
+</script>
+
+<style>
+  .app-shell { width: min(1120px, calc(100% - 48px)); margin: 0 auto; padding: 38px 0 80px; }
+  .view[hidden] { display: none; }
+  .view { animation: rise-in .35s ease both; }
+  @keyframes rise-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  :global(.site-header) { height: 76px; background: rgba(255,255,255,.82); border-bottom: 1px solid rgba(32,52,44,.07); }
+  :global(.header-inner) { width: min(1120px, calc(100% - 48px)); height: 100%; margin: auto; display: flex; align-items: center; justify-content: space-between; }
+  :global(.brand) { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); font-size: 19px; font-weight: 750; letter-spacing: -.04em; }
+  :global(.brand small) { display: block; margin-top: 1px; color: #849087; font-size: 8px; font-weight: 700; letter-spacing: .15em; }
+  :global(.brand-mark) { display: grid; width: 39px; height: 39px; place-items: center; border-radius: 13px 13px 13px 4px; background: var(--green); color: white; font-size: 18px; }
+  :global(.primary-nav) { height: 100%; display: flex; align-items: center; gap: 8px; }
+  :global(.nav-link) { display: flex; height: 40px; align-items: center; padding: 0 15px; border: 0; border-radius: 9px; color: #748078; background: transparent; font-size: 13px; font-weight: 600; text-decoration: none; transition: .2s ease; }
+  :global(.nav-link:hover), :global(.nav-link.is-current) { color: var(--green-dark); background: #edf4ee; }
+  h1, h2, h3, p { margin-top: 0; }
+  .hero { display: grid; grid-template-columns: 1.12fr .88fr; min-height: 340px; padding: 42px 58px; overflow: hidden; border-radius: 22px; background: #e8f0e7; position: relative; }
+  .hero-copy { position: relative; z-index: 1; align-self: center; }
+  .eyebrow { margin-bottom: 12px; color: #7a8a7f; font-size: 10px; font-weight: 750; letter-spacing: .15em; }
+  .eyebrow-dot { display: inline-block; width: 7px; height: 7px; margin-right: 5px; border-radius: 50%; background: #6ca27a; }
+  .hero h1 { margin: 0 0 13px; color: #263d31; font-size: clamp(32px, 4vw, 45px); line-height: 1.28; letter-spacing: -.055em; }
+  .hero-description { max-width: 430px; margin: 0 0 23px; color: #748177; font-size: 14px; line-height: 1.8; }
+  .button { display: inline-flex; min-height: 44px; align-items: center; justify-content: center; gap: 12px; padding: 0 18px; border: 0; border-radius: 9px; font-size: 13px; font-weight: 650; transition: transform .18s ease, box-shadow .18s ease, background .18s ease; }
+  .button:hover { transform: translateY(-1px); }
+  .button-primary { background: var(--green); color: white; box-shadow: 0 5px 13px rgba(47,113,85,.16); }
+  .button-primary:hover { background: var(--green-dark); box-shadow: 0 7px 17px rgba(47,113,85,.23); }
+  .hero-button { min-width: 180px; }
+  .hero-art { position: relative; min-height: 255px; display: grid; place-items: center; }
+  .orbit { position: absolute; width: 250px; height: 250px; border: 1px solid rgba(97,139,106,.16); border-radius: 50%; }
+  .orbit-two { width: 194px; height: 194px; border-style: dashed; }
+  .art-card { z-index: 1; display: flex; width: 205px; min-height: 178px; flex-direction: column; align-items: center; justify-content: center; border: 1px solid rgba(68,104,75,.08); border-radius: 16px; background: rgba(255,255,255,.92); box-shadow: 0 14px 36px rgba(47,76,51,.1); transform: rotate(3deg); }
+  .art-label { color: #95a298; font-size: 8px; font-weight: 750; letter-spacing: .15em; }
+  .art-card strong { margin-top: 10px; color: #2b4d38; font-family: Georgia, serif; font-size: 28px; }
+  .art-phonetic { margin-top: 3px; color: #708178; font-family: Georgia, serif; font-size: 12px; }
+  .art-divider { width: 37px; height: 1px; margin: 13px 0 8px; background: #dce5dc; }
+  .art-syllables { color: #6c9075; font-size: 12px; letter-spacing: .15em; }
+  .art-leaf { position: absolute; width: 35px; height: 68px; border-radius: 100% 0 100% 0; background: #98ba98; opacity: .7; transform: rotate(30deg); }
+  .leaf-one { right: 7%; top: 11%; }
+  .leaf-two { left: 7%; bottom: 10%; width: 23px; height: 49px; transform: rotate(-45deg); background: #b7cba8; }
+  .art-spark { position: absolute; color: #b69a51; }
+  .spark-one { top: 13%; left: 21%; font-size: 19px; }
+  .spark-two { right: 13%; bottom: 15%; color: #7b9b79; font-size: 23px; }
+  .section-heading { display: flex; align-items: end; justify-content: space-between; margin: 39px 0 15px; }
+  .section-heading .eyebrow { margin-bottom: 6px; }
+  .section-heading h2, .practice-heading h2 { margin: 0; font-size: 21px; letter-spacing: -.04em; }
+  .date-label { padding-bottom: 4px; color: #87918a; font-size: 12px; }
+  .overview-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
+  .overview-card { min-height: 150px; padding: 19px 21px; border: 1px solid #e8ebe4; border-radius: 14px; background: rgba(255,255,255,.84); position: relative; }
+  .card-icon { position: absolute; top: 18px; right: 19px; display: grid; width: 31px; height: 31px; place-items: center; border-radius: 10px; font-size: 16px; }
+  .icon-sprout { color: #528369; background: #e8f3eb; }
+  .icon-review { color: #b1813f; background: #fbf1de; }
+  .icon-progress { color: #688aa3; background: #eaf2f8; }
+  .metric-label { margin: 0 0 7px; color: #79857c; font-size: 12px; }
+  .metric { margin: 0; color: #283d32; font-size: 29px; font-weight: 730; letter-spacing: -.05em; }
+  .metric small { font-size: 12px; font-weight: 550; letter-spacing: 0; color: #829087; }
+  .metric-note { margin: 7px 0 0; color: #a0a9a0; font-size: 10px; }
+  .mini-progress { width: 100%; height: 5px; margin-top: 8px; border-radius: 4px; background: #edf0ea; overflow: hidden; }
+  .mini-progress span { display: block; width: 0; height: 100%; border-radius: inherit; background: #639375; transition: width .3s ease; }
+  .overview-card-progress .metric { font-size: 24px; }
+  .home-bottom { display: grid; grid-template-columns: 1.7fr 1fr; gap: 15px; margin-top: 16px; }
+  .continue-card { display: flex; min-height: 176px; align-items: center; gap: 22px; padding: 20px 24px; border: 1px solid #e8ebe4; border-radius: 14px; background: rgba(255,255,255,.84); }
+  .continue-card h2 { margin: 0 0 7px; font-size: 18px; letter-spacing: -.04em; line-height: 1.45; }
+  .continue-card p:not(.eyebrow) { margin: 0 0 10px; color: #8a948c; font-size: 11px; }
+  .continue-card .eyebrow { margin-bottom: 8px; }
+  .continue-illustration { position: relative; display: grid; width: 98px; height: 104px; flex: 0 0 auto; place-items: center; border-radius: 14px; background: #f0f4e9; color: #649078; font-family: Georgia, serif; font-size: 43px; }
+  .continue-illustration i, .continue-illustration b { position: absolute; border-radius: 50%; }
+  .continue-illustration i { width: 17px; height: 17px; top: 14px; right: 13px; background: #c6d9bb; }
+  .continue-illustration b { width: 8px; height: 8px; left: 14px; bottom: 18px; background: #e3c88a; }
+  .text-button { padding: 0; border: 0; background: transparent; color: var(--green); font-size: 11px; font-weight: 700; }
+  .text-button:hover { color: var(--green-dark); }
+  .tip-card { position: relative; min-height: 176px; padding: 23px 24px 18px; border-radius: 14px; overflow: hidden; background: #f1eee3; }
+  .tip-card .eyebrow { margin-bottom: 15px; color: #978d70; }
+  .tip-mark { position: absolute; right: 18px; top: 5px; color: #e4dcc7; font-family: Georgia, serif; font-size: 89px; line-height: 1; }
+  .tip-text { position: relative; margin-bottom: 14px; color: #5f6656; font-family: Georgia, serif; font-size: 15px; line-height: 1.65; }
+  .tip-attribution { color: #aaa38e; font-size: 10px; }
+  .mobile-break { display: none; }
+  .page-heading { display: flex; align-items: center; justify-content: space-between; margin: 4px 0 25px; }
+  .page-heading .eyebrow { margin-bottom: 7px; }
+  .page-heading h1 { margin: 0 0 7px; font-size: 32px; letter-spacing: -.05em; }
+  .page-heading p:not(.eyebrow) { margin: 0; color: #7f8a82; font-size: 13px; }
+  .lesson-count, .review-count-badge { display: flex; width: 76px; height: 76px; flex-wrap: wrap; align-content: center; justify-content: center; border: 1px solid #e2e8de; border-radius: 50%; background: #fff; color: #3a684c; font-size: 21px; font-weight: 720; }
+  .lesson-count small, .review-count-badge small { width: 100%; color: #97a097; font-size: 9px; font-weight: 500; text-align: center; }
+  .lesson-count .count-divider { margin: 0 2px; color: #c6cec5; font-size: 15px; }
+  .study-layout { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 18px; align-items: start; }
+  .word-card, .aside-card, .review-panel, .progress-panel { border: 1px solid #e7eae3; border-radius: 16px; background: rgba(255,255,255,.9); }
+  .word-card { padding: 25px 29px 20px; }
+  .word-card-top { display: flex; justify-content: space-between; align-items: center; }
+  .word-chip { padding: 5px 9px; border-radius: 20px; background: #edf5ee; color: #61836b; font-size: 10px; }
+  .word-category { color: #9aa39c; font-size: 11px; }
+  .word-title-row { display: flex; align-items: center; justify-content: space-between; gap: 15px; margin: 22px 0 10px; }
+  .word-title-row h2 { margin: 0; color: #273f32; font-family: Georgia, "Times New Roman", serif; font-size: clamp(36px, 5vw, 48px); letter-spacing: -.04em; }
+  .audio-button { display: flex; align-items: center; gap: 10px; padding: 9px 13px; border: 1px solid #dfe9df; border-radius: 10px; background: #f7faf6; color: #3c7254; text-align: left; }
+  .audio-button:hover { border-color: #9ebfa5; background: #f0f7f0; }
+  .audio-icon { display: grid; width: 32px; height: 32px; place-items: center; border-radius: 50%; background: #e3f0e5; font-size: 10px; }
+  .audio-button b, .audio-button small { display: block; }
+  .audio-button b { font-size: 11px; }
+  .audio-button small { margin-top: 3px; color: #98a29a; font-size: 9px; }
+  .audio-status { min-height: 16px; margin: 0 0 5px; color: #a35b4c; font-size: 10px; }
+  .pronunciation-row { display: flex; gap: 22px; }
+  .pronunciation { display: flex; align-items: center; gap: 8px; }
+  .pronunciation span { color: #9aa39c; font-size: 10px; }
+  .pronunciation b { color: #677b6c; font-family: Georgia, serif; font-size: 13px; font-weight: 500; }
+  .word-divider { height: 1px; margin: 20px 0; background: #edf0eb; }
+  .definition-row, .example-row { display: grid; grid-template-columns: 48px 1fr; gap: 10px; align-items: start; margin-bottom: 15px; }
+  .detail-label { color: #9aa39c; font-size: 10px; }
+  .definition-row > div { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .part-tag { padding: 2px 6px; border-radius: 4px; background: #f3f1e8; color: #a78f58; font-size: 9px; }
+  .definition-row strong { color: #3d4c42; font-size: 14px; font-weight: 650; }
+  .example-row p { margin: -2px 0 0; color: #78827a; font-family: Georgia, serif; font-size: 13px; font-style: italic; line-height: 1.6; }
+  .syllable-panel { margin: 20px 0 17px; padding: 15px 16px 12px; border-radius: 10px; background: #f5f7f1; }
+  .syllable-heading { display: flex; justify-content: space-between; }
+  .stress-legend { display: flex; align-items: center; gap: 5px; color: #929e94; font-size: 9px; }
+  .stress-legend i { width: 7px; height: 7px; border-radius: 2px; background: #5b966d; }
+  .syllable-list { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; margin: 13px 0 8px; }
+  .syllable { position: relative; min-width: 42px; padding: 8px 11px 6px; border: 1px solid #e4e9df; border-radius: 7px; background: white; color: #728078; font-family: Georgia, serif; font-size: 16px; text-align: center; }
+  .syllable.is-stressed { border-color: #a4c5a5; background: #e9f3e8; color: #3a704a; font-weight: 700; }
+  .syllable.is-stressed::before { content: "重读"; position: absolute; top: -9px; left: 50%; padding: 1px 3px; background: #f5f7f1; color: #5f9066; font-family: var(--font-sans); font-size: 8px; font-weight: 500; transform: translateX(-50%); }
+  .syllable-note { margin: 0; color: #9ca69d; font-size: 9px; }
+  .word-card-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .button-quiet { min-height: 38px; padding: 0 10px; background: transparent; color: #7e8a81; font-size: 11px; }
+  .button-quiet:hover { background: #f3f6f1; }
+  .word-card-actions .button-primary { min-height: 39px; padding: 0 15px; font-size: 11px; }
+  .study-aside { display: grid; gap: 12px; }
+  .aside-card { padding: 19px 17px 17px; }
+  .aside-icon { display: grid; width: 29px; height: 29px; margin-bottom: 12px; place-items: center; border-radius: 9px; background: #eff5ed; color: #64866d; }
+  .aside-card .eyebrow { margin-bottom: 5px; font-size: 8px; }
+  .aside-card h3 { margin: 0; font-size: 17px; }
+  .learning-steps { display: grid; gap: 16px; margin: 20px 0 0; padding: 0; list-style: none; }
+  .learning-steps li { display: flex; gap: 10px; align-items: center; }
+  .learning-steps li > span { display: grid; width: 25px; height: 25px; flex: 0 0 auto; place-items: center; border-radius: 50%; background: #f2f4ef; color: #9aa39b; font-size: 10px; }
+  .learning-steps li.step-active > span { background: #e3f0e5; color: #4a805a; }
+  .learning-steps b, .learning-steps small { display: block; }
+  .learning-steps b { color: #536157; font-size: 10px; }
+  .learning-steps small { margin-top: 3px; color: #a0a9a1; font-size: 9px; }
+  .source-note { display: flex; gap: 8px; align-items: start; padding: 12px; border-radius: 10px; background: #f0f1e9; }
+  .source-note span { display: grid; width: 16px; height: 16px; flex: 0 0 auto; place-items: center; border: 1px solid #aeb8a2; border-radius: 50%; color: #89937f; font-family: Georgia, serif; font-size: 10px; }
+  .source-note p { margin: 0; color: #899184; font-size: 9px; line-height: 1.55; }
+  .source-note a { color: #557a5e; text-decoration: underline; text-underline-offset: 2px; }
+  .practice-section { margin-top: 35px; }
+  .practice-heading { margin: 0 0 15px; }
+  .practice-heading > span { color: #9aa39c; font-size: 10px; }
+  .mode-tabs { display: flex; gap: 7px; margin-bottom: 12px; padding: 5px; border: 1px solid #e7eae3; border-radius: 11px; background: rgba(255,255,255,.75); }
+  .mode-tab { display: flex; flex: 1; align-items: center; justify-content: center; gap: 9px; min-height: 39px; border: 0; border-radius: 7px; background: transparent; color: #828e84; font-size: 11px; }
+  .mode-tab span { color: #b0b9b1; font-size: 9px; }
+  .mode-tab.is-selected { background: #e9f2e9; color: #3b7050; font-weight: 650; }
+  .mode-tab.is-selected span { color: #76a07c; }
+  .exercise-card { min-height: 155px; padding: 20px 22px; border: 1px solid #e7eae3; border-radius: 13px; background: rgba(255,255,255,.87); }
+  .exercise-eyebrow { margin: 0 0 8px; color: #92a092; font-size: 9px; letter-spacing: .12em; }
+  .exercise-question { margin: 0 0 14px; color: #34473a; font-size: 16px; font-weight: 650; }
+  .exercise-options { display: flex; flex-wrap: wrap; gap: 8px; }
+  .option-button { min-height: 38px; padding: 0 13px; border: 1px solid #e4e9e1; border-radius: 8px; background: #fff; color: #68766b; font-size: 11px; }
+  .option-button:hover { border-color: #9aba9e; color: #3d7653; }
+  .option-button.is-correct { border-color: #90b99a; background: #eaf5ec; color: #347347; }
+  .option-button.is-wrong { border-color: #e0aaa0; background: #fff1ee; color: #a5584c; }
+  .exercise-feedback { min-height: 18px; margin: 11px 0 0; color: #51805d; font-size: 11px; }
+  .exercise-feedback.is-error { color: #ac6355; }
+  .exercise-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; }
+  .exercise-controls .button { min-height: 36px; font-size: 11px; }
+  .exercise-answer { width: min(300px, 100%); height: 40px; padding: 0 11px; border: 1px solid #dfe6dc; border-radius: 8px; outline: none; color: #34473a; font-family: Georgia, serif; }
+  .exercise-answer:focus { border-color: #7cac88; box-shadow: 0 0 0 3px rgba(93,143,105,.12); }
+  .review-panel { padding: 24px; }
+  .review-panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 17px; border-bottom: 1px solid #edf0eb; }
+  .review-panel-heading .eyebrow { margin-bottom: 5px; }
+  .review-panel-heading h2 { margin: 0; font-size: 18px; }
+  .review-panel-heading .button { min-height: 38px; font-size: 11px; }
+  .review-list { display: grid; }
+  .review-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 2px; border-bottom: 1px solid #f0f2ed; }
+  .review-row:last-child { border-bottom: 0; }
+  .review-word { color: #354a3c; font-family: Georgia, serif; font-size: 16px; font-weight: 700; }
+  .review-meaning { margin-left: 10px; color: #8b968d; font-size: 11px; }
+  .review-ipa { color: #9aa39b; font-family: Georgia, serif; font-size: 11px; }
+  .empty-state { padding: 32px 10px; color: #819087; font-size: 13px; text-align: center; }
+  .empty-state strong { display: block; margin-bottom: 7px; color: #416f50; font-size: 15px; }
+  .progress-award { display: grid; width: 65px; height: 65px; place-items: center; border-radius: 50%; background: #eaf2e6; color: #709274; font-size: 32px; }
+  .progress-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 16px; }
+  .progress-stat { position: relative; min-height: 136px; padding: 21px; border: 1px solid #e7eae3; border-radius: 13px; background: rgba(255,255,255,.87); }
+  .stat-bubble { position: absolute; top: 18px; right: 18px; display: grid; width: 31px; height: 31px; place-items: center; border-radius: 10px; }
+  .bubble-green { background: #e8f2e9; color: #558567; }
+  .bubble-yellow { background: #fbf1df; color: #b08a4d; }
+  .bubble-blue { background: #e9f1f7; color: #648aa5; }
+  .progress-number { margin: 0; color: #2b4234; font-size: 29px; font-weight: 720; letter-spacing: -.05em; }
+  .progress-number small { color: #839087; font-size: 12px; font-weight: 500; letter-spacing: 0; }
+  .progress-panel { padding: 22px; }
+  .progress-panel-heading { display: flex; align-items: center; justify-content: space-between; }
+  .progress-panel-heading .eyebrow { margin-bottom: 5px; }
+  .progress-panel-heading h2 { margin: 0; font-size: 18px; }
+  .progress-panel-heading > strong { color: #4a805b; font-size: 22px; }
+  .progress-panel-heading > strong small { font-size: 11px; }
+  .progress-track { height: 9px; margin: 18px 0 10px; overflow: hidden; border-radius: 9px; background: #edf1ea; }
+  .progress-track span { display: block; width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #7aab80, #4b8960); transition: width .35s ease; }
+  .progress-legend { display: flex; gap: 19px; color: #9aa49c; font-size: 10px; }
+  .progress-legend span { display: flex; align-items: center; gap: 5px; }
+  .progress-legend i { width: 7px; height: 7px; border-radius: 50%; background: #74a27a; }
+  .progress-legend span + span i { background: #dfe5dc; }
+  .progress-legend b { color: #708077; font-weight: 650; }
+  .word-progress-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px 22px; margin-top: 19px; }
+  .word-progress-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 0; border-bottom: 1px solid #f0f2ed; }
+  .word-progress-row strong { color: #596b5f; font-family: Georgia, serif; font-size: 12px; font-weight: 600; }
+  .word-progress-row span { color: #a2aaa3; font-size: 9px; }
+  .word-progress-row .status-learned { color: #4b855d; }
+  .app-toast { position: fixed; right: 22px; bottom: 18px; z-index: 5; margin: 0; padding: 10px 15px; border-radius: 8px; background: #284b37; color: white; font-size: 12px; opacity: 0; pointer-events: none; transform: translateY(8px); transition: .2s ease; }
+  .app-toast.is-visible { opacity: 1; transform: translateY(0); }
+  @media (max-width: 760px) {
+    :global(.site-header) { height: auto; min-height: 68px; }
+    :global(.header-inner) { width: calc(100% - 32px); flex-wrap: wrap; gap: 7px; padding: 12px 0 9px; }
+    :global(.brand-mark) { width: 34px; height: 34px; }
+    :global(.primary-nav) { width: 100%; height: 36px; justify-content: space-between; gap: 2px; }
+    :global(.nav-link) { height: 33px; padding: 0 9px; font-size: 11px; }
+    .app-shell { width: calc(100% - 32px); padding-top: 22px; }
+    .hero { grid-template-columns: 1fr; min-height: auto; padding: 29px 24px 18px; }
+    .hero h1 { font-size: 34px; }
+    .hero-art { min-height: 206px; margin-top: 8px; }
+    .orbit { width: 200px; height: 200px; }
+    .orbit-two { width: 158px; height: 158px; }
+    .art-card { width: 175px; min-height: 150px; }
+    .art-card strong { font-size: 24px; }
+    .section-heading { margin-top: 28px; }
+    .overview-grid { gap: 8px; }
+    .overview-card { min-height: 135px; padding: 15px 12px; }
+    .card-icon { top: 13px; right: 11px; width: 27px; height: 27px; }
+    .metric { font-size: 25px; }
+    .metric-label { font-size: 10px; }
+    .metric-note { font-size: 9px; line-height: 1.5; }
+    .home-bottom { grid-template-columns: 1fr; gap: 10px; }
+    .continue-card { padding: 17px; gap: 13px; }
+    .continue-illustration { width: 72px; height: 84px; font-size: 35px; }
+    .continue-card h2 { font-size: 15px; }
+    .continue-card p:not(.eyebrow) { font-size: 10px; line-height: 1.55; }
+    .mobile-break { display: block; }
+    .tip-card { min-height: 140px; }
+    .study-layout { grid-template-columns: 1fr; }
+    .word-card { padding: 20px 17px 16px; }
+    .word-title-row { align-items: start; flex-direction: column; }
+    .word-title-row h2 { font-size: 40px; }
+    .audio-button { align-self: stretch; }
+    .study-aside { grid-template-columns: 1fr; }
+    .aside-card { padding: 16px; }
+    .learning-steps { grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .learning-steps li { align-items: start; flex-direction: column; gap: 6px; }
+    .learning-steps small { line-height: 1.5; }
+    .source-note p { font-size: 10px; }
+    .word-card-actions { gap: 2px; }
+    .word-card-actions .button { padding: 0 7px; font-size: 10px; }
+    .practice-heading { align-items: start; flex-direction: column; gap: 7px; }
+    .mode-tabs { flex-direction: column; }
+    .mode-tab { justify-content: start; padding-left: 12px; }
+    .page-heading { align-items: start; }
+    .page-heading h1 { font-size: 28px; }
+    .lesson-count, .review-count-badge { width: 62px; height: 62px; flex: 0 0 auto; font-size: 18px; }
+    .progress-summary { gap: 8px; }
+    .progress-stat { min-height: 125px; padding: 15px 11px; }
+    .progress-stat .metric-label { max-width: 65px; line-height: 1.4; }
+    .stat-bubble { top: 12px; right: 9px; width: 26px; height: 26px; }
+    .progress-number { font-size: 24px; }
+    .progress-panel { padding: 16px 13px; }
+    .word-progress-list { grid-template-columns: 1fr; gap: 0; }
+    .progress-legend { flex-wrap: wrap; gap: 8px 14px; }
+    .review-panel { padding: 16px; }
+    .review-panel-heading { align-items: start; flex-direction: column; }
+    .review-row { align-items: start; flex-direction: column; gap: 5px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  }
+</style>
