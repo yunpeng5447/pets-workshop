@@ -1,58 +1,75 @@
 import { test, expect } from '@playwright/test';
 
-test.describe('Tailspin Shelter Homepage', () => {
-  test('should load homepage and display title', async ({ page }) => {
+test.describe('Wordsteps vocabulary app', () => {
+  test('shows the daily overview and starts a word lesson', async ({ page }) => {
     await page.goto('/');
 
-    await expect(page).toHaveTitle(/Tailspin Shelter - Find Your Forever Friend/);
+    await expect(page).toHaveTitle(/词间 - 让每个单词都读得清/);
+    await expect(page.getByRole('heading', { name: /把每一次开口/ })).toBeVisible();
+    await expect(page.getByText('今日新学')).toBeVisible();
+    await expect(page.getByText('待复习错词')).toBeVisible();
 
-    await expect(page.getByRole('heading', { name: 'Welcome to Tailspin Shelter' })).toBeVisible();
-
-    await expect(page.getByText('Find your perfect companion from our wonderful selection')).toBeVisible();
+    await page.getByRole('button', { name: /开始今天的学习/ }).click();
+    await expect(page.getByRole('heading', { name: 'curious' })).toBeVisible();
+    await expect(page.locator('[data-view="study"] [data-us-ipa]')).toHaveText('/ˈkjʊriəs/');
+    await expect(page.getByText('重读音节')).toBeVisible();
+    await expect(page.getByText('The curious child asked many questions.')).toBeVisible();
+    await page.getByRole('button', { name: /我学会了/ }).click();
+    await expect(page.getByRole('heading', { name: 'journey' })).toBeVisible();
+    await page.locator('[data-view-link="home"]').click();
+    await expect(page.locator('[data-today-new]')).toHaveText('1');
   });
 
-  test('should display dog list', async ({ page }) => {
-    await page.goto('/');
+  test('offers recall and spelling exercises and records progress', async ({ page }) => {
+    await page.goto('/?view=study');
 
-    await expect(page.getByRole('heading', { name: 'Available Dogs' })).toBeVisible();
+    await page.getByRole('tab', { name: /看词回忆释义/ }).click();
+    await page.getByRole('button', { name: '显示释义' }).click();
+    await expect(page.locator('[data-meaning-answer]')).toContainText('好奇的；求知欲强的');
+    await page.getByRole('button', { name: '我记得' }).click();
+    await expect(page.getByText('答对了！这个词已经加入你的学习进度。')).toBeVisible();
 
-    const dogList = page.getByTestId('dog-list');
-    await expect(dogList).toBeVisible();
+    await page.getByRole('tab', { name: /拼写填空/ }).click();
+    await page.getByLabel('单词拼写').fill('curious');
+    await page.getByRole('button', { name: '检查拼写' }).click();
+    await expect(page.getByText('答对了！这个词已经加入你的学习进度。')).toBeVisible();
 
-    const dogCards = page.getByTestId('dog-card');
-    await expect(dogCards).toHaveCount(6);
+    await page.getByRole('tab', { name: /听音选词/ }).click();
+    await page.getByRole('button', { name: 'curious', exact: true }).click();
+    await expect(page.getByText('答对了！这个词已经加入你的学习进度。')).toBeVisible();
+
+    await page.getByRole('link', { name: '学习进度' }).click();
+    await expect(page.getByRole('heading', { name: '学习进度' })).toBeVisible();
+    await expect(page.locator('[data-mastered-count]')).toHaveText('1');
+    await expect(page.locator('[data-attempt-count]')).toHaveText('3');
+    await page.reload();
+    await expect(page.locator('[data-attempt-count]')).toHaveText('3');
   });
 
-  test('should display dog names and breeds', async ({ page }) => {
-    await page.goto('/');
+  test('adds missed words to review and clears them after a correct review', async ({ page }) => {
+    await page.goto('/?view=study');
 
-    await expect(page.getByTestId('dog-name').nth(0)).toHaveText('Buddy');
-    await expect(page.getByTestId('dog-breed').nth(0)).toHaveText('Golden Retriever');
+    await page.getByRole('tab', { name: /看词回忆释义/ }).click();
+    await page.getByRole('button', { name: '显示释义' }).click();
+    await page.getByRole('button', { name: '需要复习' }).click();
+    await expect(page.getByText('再记一下：curious — 好奇的；求知欲强的')).toBeVisible();
 
-    await expect(page.getByTestId('dog-name').nth(1)).toHaveText('Luna');
-    await expect(page.getByTestId('dog-breed').nth(1)).toHaveText('Husky');
+    await page.getByRole('link', { name: '错词复习' }).click();
+    await expect(page.locator('[data-review-list] .review-word')).toHaveText('curious');
+    await page.getByRole('button', { name: /开始复习/ }).click();
+    await expect(page.getByRole('heading', { name: '单词学习' })).toBeVisible();
+    await page.getByRole('button', { name: '显示释义' }).click();
+    await page.getByRole('button', { name: '我记得' }).click();
 
-    await expect(page.getByTestId('dog-name').nth(2)).toHaveText('Max');
-    await expect(page.getByTestId('dog-breed').nth(2)).toHaveText('German Shepherd');
+    await page.getByRole('link', { name: '错词复习' }).click();
+    await expect(page.getByText('暂时没有待复习的错词')).toBeVisible();
   });
 
-  test('should display pagination controls', async ({ page }) => {
-    await page.goto('/');
+  test('reports when the external pronunciation service is unavailable', async ({ page }) => {
+    await page.route('https://api.dictionaryapi.dev/**', (route) => route.abort());
+    await page.goto('/?view=study');
+    await page.getByRole('button', { name: '播放美式发音' }).click();
 
-    const pagination = page.getByTestId('pagination');
-    await expect(pagination).toBeVisible();
-    await expect(page.getByTestId('pagination-info')).toContainText('Page 1 of 2');
-    await expect(page.getByTestId('pagination-next')).toBeVisible();
-  });
-
-  test('should navigate to page 2', async ({ page }) => {
-    await page.goto('/');
-
-    await page.getByTestId('pagination-next').click();
-    await expect(page).toHaveURL(/page=2/);
-
-    const dogCards = page.getByTestId('dog-card');
-    await expect(dogCards).toHaveCount(4);
-    await expect(page.getByTestId('dog-name').nth(0)).toHaveText('Rocky');
+    await expect(page.locator('[data-audio-status]')).toContainText('标准音频暂不可用');
   });
 });

@@ -1,11 +1,14 @@
-<header class="bg-blue-700 text-white p-4 shadow-md">
-  <div class="container mx-auto flex justify-between items-center px-4">
-    <h1 class="text-xl font-bold"><a href="/" class="hover:underline">Tailspin Shelter</a></h1>
-    <nav>
-      <ul class="flex gap-4">
-        <li><a href="/" class="hover:underline">Home</a></li>
-        <li><a href="/about" class="hover:underline">About</a></li>
-      </ul>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="/" aria-label="词间，返回首页">
+      <span class="brand-mark" aria-hidden="true">词</span>
+      <span>词间 <small>WORD BY WORD</small></span>
+    </a>
+    <nav class="primary-nav" aria-label="主导航">
+      <a class="nav-link is-current" href="/?view=home" data-view-link="home" aria-current="page">首页</a>
+      <a class="nav-link" href="/?view=study" data-view-link="study">学习</a>
+      <a class="nav-link" href="/?view=review" data-view-link="review">错词复习</a>
+      <a class="nav-link" href="/?view=progress" data-view-link="progress">学习进度</a>
     </nav>
   </div>
 </header>

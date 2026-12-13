@@ -21,11 +21,11 @@ test.describe('About Page', () => {
   test('should navigate back to homepage from about page', async ({ page }) => {
     await page.goto('/about');
     
-    // Click the "Back to Dogs" button
+    // The legacy shelter page remains available, but the app homepage is now the vocabulary dashboard.
     await page.getByRole('link', { name: 'Back to Dogs' }).click();
     
     // Should be redirected to homepage
     await expect(page).toHaveURL('/');
-    await expect(page.getByRole('heading', { name: 'Welcome to Tailspin Shelter' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /把每一次开口/ })).toBeVisible();
   });
 });

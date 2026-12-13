@@ -1,48 +1,32 @@
-# Astro Starter Kit: Basics
+# 词间 · 英语单词学习 MVP
+
+基于 Astro 的单页英语词汇练习应用。首页展示今日学习概况；学习页提供单词释义、例句、英美音标、音节与重音辅助，以及听音选词、看词回忆释义和拼写填空练习。答错的词会进入错词复习，学习和练习情况保存在当前浏览器的 `localStorage` 中。
+
+词库目前只有 10 个明确标注的精选示例词，不是完整词典。示例卡片中的音标、释义、例句和音节拆分是本地学习材料；音节和重音仅作辅助，发音以可播放的标准音频为依据。点击播放时，应用按需查询 [Free Dictionary API](https://dictionaryapi.dev/) 获取音频链接。该服务或网络不可用时，页面会显示明确的错误状态，不会用浏览器合成语音冒充标准音频。
+
+## 本地运行
+
+在 `app/client` 目录执行：
 
 ```sh
-npm create astro@latest -- --template basics
+npm install
+npm run dev
 ```
 
-[![Open in StackBlitz](https://developer.stackblitz.com/img/open_in_stackblitz.svg)](https://stackblitz.com/github/withastro/astro/tree/latest/examples/basics)
-[![Open with CodeSandbox](https://assets.codesandbox.io/github/button-edit-lime.svg)](https://codesandbox.io/p/sandbox/github/withastro/astro/tree/latest/examples/basics)
-[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/withastro/astro?devcontainer_path=.devcontainer/basics/devcontainer.json)
+应用默认在 `http://localhost:4321` 启动。首页、词卡和练习不依赖后端 API。
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+## 构建和测试
 
-![just-the-basics](https://github.com/withastro/astro/assets/2244813/a0a5533c-a856-4198-8470-2d67b1d7c554)
-
-## 🚀 Project Structure
-
-Inside of your Astro project, you'll see the following folders and files:
-
-```text
-/
-├── public/
-│   └── favicon.svg
-├── src/
-│   ├── layouts/
-│   │   └── Layout.astro
-│   └── pages/
-│       └── index.astro
-└── package.json
+```sh
+npm run build
+npm run test:e2e
 ```
 
-To learn more about the folder structure of an Astro project, refer to [our guide on project structure](https://docs.astro.build/en/basics/project-structure/).
+首次运行端到端测试前，先安装项目已有的 Python 测试服务依赖和 Playwright Chromium：
 
-## 🧞 Commands
+```sh
+py -m pip install -r ../server/requirements.txt
+npx playwright install chromium
+```
 
-All commands are run from the root of the project, from a terminal:
-
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
-
-## 👀 Want to learn more?
-
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+端到端测试会启动本地 Flask 测试服务和 Astro 开发服务器。

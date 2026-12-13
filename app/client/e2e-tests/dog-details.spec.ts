@@ -1,20 +1,6 @@
 import { test, expect } from '@playwright/test';
 
 test.describe('Dog Details', () => {
-  test('should navigate to dog details from homepage', async ({ page }) => {
-    await page.goto('/');
-
-    const firstDogCard = page.getByTestId('dog-card').first();
-    const dogName = await page.getByTestId('dog-name').first().textContent();
-
-    await firstDogCard.click();
-
-    await expect(page).toHaveURL(/\/dog\/\d+/);
-    await expect(page).toHaveTitle(/Dog Details - Tailspin Shelter/);
-    await expect(page.getByTestId('dog-details')).toBeVisible();
-    await expect(page.getByTestId('dog-name')).toHaveText(dogName!);
-  });
-
   test('should display full dog details for Buddy', async ({ page }) => {
     await page.goto('/dog/1');
 
@@ -33,7 +19,7 @@ test.describe('Dog Details', () => {
     await page.getByTestId('back-link').click();
 
     await expect(page).toHaveURL('/');
-    await expect(page.getByRole('heading', { name: 'Welcome to Tailspin Shelter' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /把每一次开口/ })).toBeVisible();
   });
 
   test('should handle invalid dog ID gracefully', async ({ page }) => {
